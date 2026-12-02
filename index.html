@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple Present &amp; Present Continuous — Interactive Poster</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#1e1b4b; --bg2:#312e81; --bg3:#581c87;
+  --card:rgba(255,255,255,.08); --border:rgba(255,255,255,.16);
+  --txt:#f8fafc; --muted:#c4b5fd; --accent:#a78bfa; --accent2:#f0abfc;
+  --gold:#fbbf24; --green:#34d399; --rose:#fb7185;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'Poppins',sans-serif;color:var(--txt);overflow:hidden;
+  background:linear-gradient(135deg,var(--bg1) 0%,var(--bg2) 45%,var(--bg3) 100%);}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 15% 20%,rgba(167,139,250,.18),transparent 45%),
+             radial-gradient(circle at 85% 80%,rgba(240,171,252,.14),transparent 45%);}
+#deck{position:relative;height:100%;width:100%}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px 24px 96px;opacity:0;pointer-events:none;transform:translateX(50px) scale(.97);
+  transition:opacity .5s ease,transform .5s ease;}
+.slide.active{opacity:1;pointer-events:auto;transform:none}
+.kicker{font-size:13px;letter-spacing:6px;color:var(--accent2);text-transform:uppercase;margin-bottom:12px;font-weight:600}
+h1{font-size:clamp(30px,5.5vw,60px);font-weight:900;line-height:1.2;text-align:center;
+  background:linear-gradient(90deg,#e9d5ff,#f0abfc,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:clamp(22px,3.4vw,36px);font-weight:800;margin-bottom:16px;text-align:center;color:#ede9fe}
+.sub{color:var(--muted);font-size:clamp(14px,2vw,18px);margin-top:8px;text-align:center}
+.card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:22px 26px;
+  backdrop-filter:blur(14px);box-shadow:0 20px 60px rgba(0,0,0,.35);max-width:940px;width:100%}
+.tag{display:inline-block;background:rgba(167,139,250,.18);border:1px solid rgba(167,139,250,.4);
+  color:#ddd6fe;border-radius:999px;padding:5px 16px;font-size:13px;margin-bottom:14px;font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+.mini{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 16px}
+.qbox{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;
+  padding:12px 18px;font-size:clamp(14px,1.8vw,17px);line-height:1.95}
+.qbox b{color:var(--gold)}
+.num{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#1e1b4b;font-weight:800;font-size:14px;margin-right:8px}
+/* click-to-reveal */
+.reveal-wrap{position:relative;width:100%;max-width:940px;cursor:pointer}
+.reveal-answer{max-height:0;opacity:0;overflow:hidden;transition:max-height .7s ease,opacity .7s ease,margin .7s ease}
+.revealed .reveal-answer{max-height:800px;opacity:1;margin-top:16px}
+.hint{position:absolute;top:-16px;left:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#1e1b4b;font-size:13px;font-weight:700;padding:6px 18px;border-radius:999px;z-index:5;
+  box-shadow:0 6px 20px rgba(167,139,250,.45);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.revealed .hint{display:none}
+.ans-item{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed rgba(255,255,255,.12)}
+.ans-item:last-child{border-bottom:none}
+.ans-title{color:var(--green);font-weight:800;font-size:18px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.chip{background:rgba(52,211,153,.15);border:1px solid rgba(52,211,153,.4);color:#a7f3d0;
+  border-radius:999px;padding:4px 14px;font-size:13px;font-weight:700}
+/* nav */
+#nav{position:fixed;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;
+  padding:14px 22px;background:rgba(15,10,40,.55);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.12);z-index:50}
+.nbtn{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#1e1b4b;border:none;border-radius:12px;
+  padding:10px 24px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;transition:.25s;box-shadow:0 8px 22px rgba(167,139,250,.35)}
+.nbtn:hover{transform:translateY(-2px)}
+.nbtn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+#counter{font-weight:800;color:#e9d5ff;font-size:15px}
+#dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:55vw}
+.dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.25);cursor:pointer;transition:.3s}
+.dot.on{background:var(--gold);transform:scale(1.4)}
+#bar{position:fixed;top:0;left:0;height:4px;background:linear-gradient(90deg,var(--accent),var(--gold));z-index:60;transition:width .4s ease}
+.pill{display:inline-block;border-radius:10px;padding:2px 12px;font-size:.85em;font-weight:800}
+table.form{width:100%;border-collapse:separate;border-spacing:0}
+table.form th{background:rgba(167,139,250,.2);color:#e9d5ff;padding:12px;font-size:15.5px}
+table.form td{padding:12px 14px;border-top:1px solid rgba(255,255,255,.1);font-size:15px;line-height:2}
+table.form th:first-child{border-radius:14px 0 0 0}table.form th:last-child{border-radius:0 14px 0 0}
+.scene{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(251,191,36,.07));
+  border:1px solid rgba(251,191,36,.35);border-radius:22px;padding:14px;text-align:center}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="deck">
+
+<!-- ============ SLIDE 1 : TITLE ============ -->
+<section class="slide active">
+  <div style="text-align:center">
+    <div class="kicker">Grammar Lesson</div>
+    <h1>Simple Present &amp;<br>Present Continuous</h1>
+    <p class="sub">Habits &amp; facts vs. actions happening now</p>
+    <div style="margin-top:28px"><span class="tag" style="font-size:15px">🍽 Context: a busy restaurant</span></div>
+    <svg viewBox="0 0 220 90" width="180" style="margin-top:24px;opacity:.9">
+      <circle cx="110" cy="34" r="16" fill="#fde68a"/>
+      <rect x="96" y="50" width="28" height="26" rx="8" fill="#f8fafc"/>
+      <rect x="88" y="46" width="44" height="5" rx="2.5" fill="#94a3b8"/>
+      <ellipse cx="98" cy="43" rx="7" ry="3.5" fill="#e2e8f0"/><ellipse cx="110" cy="41" rx="7" ry="3.5" fill="#e2e8f0"/><ellipse cx="122" cy="43" rx="7" ry="3.5" fill="#e2e8f0"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ============ SLIDE 2 : LEAD-IN (click to reveal) ============ -->
+<section class="slide">
+  <h2>🗣 Lead-in: Our Daily Habits</h2>
+  <div class="reveal-wrap" onclick="this.classList.toggle('revealed')">
+    <div class="hint">👆 Click to see sample answers</div>
+    <div class="scene">
+      <svg viewBox="0 0 860 330" width="100%" style="max-width:860px">
+        <!-- person 1 -->
+        <g>
+          <rect x="30" y="30" width="180" height="66" rx="18" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.3)"/>
+          <text x="120" y="58" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="600">What time do you</text>
+          <text x="120" y="80" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="600">get up?</text>
+          <path d="M110 96 L120 112 L130 96 Z" fill="rgba(255,255,255,.12)"/>
+          <rect x="120" y="112" width="4" height="14" fill="rgba(255,255,255,.2)"/>
+          <circle cx="122" cy="160" r="20" fill="#f7c59f"/>
+          <path d="M102 158 a20 20 0 0 1 40 0 l0 -6 a20 14 0 0 0 -40 0 Z" fill="#3f2d20"/>
+          <circle cx="115" cy="160" r="2.4" fill="#222"/><circle cx="129" cy="160" r="2.4" fill="#222"/>
+          <path d="M114 171 q8 6 16 0" stroke="#222" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <rect x="100" y="182" width="44" height="70" rx="14" fill="#e11d48"/>
+          <rect x="100" y="252" width="16" height="46" rx="7" fill="#334155"/><rect x="128" y="252" width="16" height="46" rx="7" fill="#334155"/>
+          <rect x="86" y="190" width="12" height="48" rx="6" fill="#e11d48"/><rect x="146" y="190" width="12" height="48" rx="6" fill="#e11d48"/>
+        </g>
+        <!-- person 2 -->
+        <g>
+          <rect x="245" y="30" width="180" height="66" rx="18" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.3)"/>
+          <text x="335" y="58" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="600">What do you usually</text>
+          <text x="335" y="80" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="600">have for lunch?</text>
+          <path d="M325 96 L335 112 L345 96 Z" fill="rgba(255,255,255,.12)"/>
+          <rect x="335" y="112" width="4" height="14" fill="rgba(255,255,255,.2)"/>
+          <circle cx="337" cy="160" r="20" fill="#f7c59f"/>
+          <path d="M317 158 a20 20 0 0 1 40 0 l0 -8 a20 12 0 0 0 -40 0 Z" fill="#5b3a1e"/>
+          <circle cx="330" cy="160" r="2.4" fill="#222"/><circle cx="344" cy="160" r="2.4" fill="#222"/>
+          <path d="M329 171 q8 6 16 0" stroke="#222" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <rect x="315" y="182" width="44" height="70" rx="14" fill="#db2777"/>
+          <rect x="315" y="252" width="16" height="46" rx="7" fill="#334155"/><rect x="343" y="252" width="16" height="46" rx="7" fill="#334155"/>
+          <rect x="301" y="190" width="12" height="48" rx="6" fill="#db2777"/><rect x="361" y="190" width="12" height="48" rx="6" fill="#db2777"/>
+        </g>
+        <!-- person 3 -->
+        <g>
+          <rect x="460" y="30" width="180" height="66" rx="18" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.3)"/>
+          <text x="550" y="58" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="600">How often do you</text>
+          <text x="550" y="80" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="600">eat out?</text>
+          <path d="M540 96 L550 112 L560 96 Z" fill="rgba(255,255,255,.12)"/>
+          <rect x="550" y="112" width="4" height="14" fill="rgba(255,255,255,.2)"/>
+          <circle cx="552" cy="160" r="20" fill="#8d5524"/>
+          <path d="M532 158 a20 20 0 0 1 40 0 l0 -6 a20 14 0 0 0 -40 0 Z" fill="#171210"/>
+          <circle cx="545" cy="160" r="2.4" fill="#111"/><circle cx="559" cy="160" r="2.4" fill="#111"/>
+          <path d="M544 171 q8 6 16 0" stroke="#111" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <rect x="530" y="182" width="44" height="70" rx="14" fill="#7c3aed"/>
+          <rect x="530" y="252" width="16" height="46" rx="7" fill="#1e293b"/><rect x="558" y="252" width="16" height="46" rx="7" fill="#1e293b"/>
+          <rect x="516" y="190" width="12" height="48" rx="6" fill="#7c3aed"/><rect x="576" y="190" width="12" height="48" rx="6" fill="#7c3aed"/>
+        </g>
+        <!-- person 4 -->
+        <g>
+          <rect x="675" y="30" width="150" height="66" rx="18" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.3)"/>
+          <text x="750" y="58" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="600">What do you do on</text>
+          <text x="750" y="80" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="600">weekends?</text>
+          <path d="M740 96 L750 112 L760 96 Z" fill="rgba(255,255,255,.12)"/>
+          <rect x="750" y="112" width="4" height="14" fill="rgba(255,255,255,.2)"/>
+          <circle cx="752" cy="160" r="20" fill="#f7c59f"/>
+          <path d="M732 158 a20 20 0 0 1 40 0 l0 -6 a20 14 0 0 0 -40 0 Z" fill="#8a5a2b"/>
+          <circle cx="745" cy="160" r="2.4" fill="#222"/><circle cx="759" cy="160" r="2.4" fill="#222"/>
+          <path d="M744 171 q8 6 16 0" stroke="#222" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <rect x="730" y="182" width="44" height="70" rx="14" fill="#059669"/>
+          <rect x="730" y="252" width="16" height="46" rx="7" fill="#334155"/><rect x="758" y="252" width="16" height="46" rx="7" fill="#334155"/>
+          <rect x="716" y="190" width="12" height="48" rx="6" fill="#059669"/><rect x="776" y="190" width="12" height="48" rx="6" fill="#059669"/>
+        </g>
+        <text x="430" y="318" text-anchor="middle" fill="#c4b5fd" font-size="15">Ask and answer in pairs. Make your own sentences! 🤝</text>
+      </svg>
+      <div class="reveal-answer">
+        <div class="card" style="border-color:rgba(52,211,153,.5)">
+          <div class="ans-title">✅ Sample answers:</div>
+          <div class="grid2">
+            <div class="qbox"><b>A:</b> What time do you get up?<br><b>B:</b> I get up at 7 o'clock.</div>
+            <div class="qbox"><b>A:</b> What do you usually have for lunch?<br><b>B:</b> I usually have rice and chicken.</div>
+            <div class="qbox"><b>A:</b> How often do you eat out?<br><b>B:</b> I eat out once a week.</div>
+            <div class="qbox"><b>A:</b> What do you do on weekends?<br><b>B:</b> I visit my grandparents.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 3 : PICTURE (click to reveal) ============ -->
+<section class="slide">
+  <h2>🖼 Picture: A Busy Restaurant</h2>
+  <div class="reveal-wrap" onclick="this.classList.toggle('revealed')">
+    <div class="hint">👆 Click the picture to see the answers</div>
+    <div class="scene">
+      <svg viewBox="0 0 900 440" width="100%" style="max-width:900px">
+        <!-- back wall + floor -->
+        <rect x="0" y="0" width="900" height="330" fill="rgba(120,72,20,.25)"/>
+        <rect x="0" y="330" width="900" height="110" fill="rgba(69,26,3,.55)"/>
+        <!-- hanging lamps -->
+        <g stroke="#a16207" stroke-width="3"><line x1="300" y1="0" x2="300" y2="42"/><line x1="580" y1="0" x2="580" y2="42"/><line x1="800" y1="0" x2="800" y2="42"/></g>
+        <circle cx="300" cy="55" r="15" fill="#fbbf24" opacity=".9"/><circle cx="580" cy="55" r="15" fill="#fbbf24" opacity=".9"/><circle cx="800" cy="55" r="15" fill="#fbbf24" opacity=".9"/>
+        <text x="450" y="34" text-anchor="middle" fill="#fde68a" font-size="20" font-weight="700">🍽 Mario's Restaurant</text>
+        <!-- kitchen window -->
+        <rect x="30" y="55" width="210" height="150" rx="10" fill="#3f3f46" stroke="#fbbf24" stroke-opacity=".5" stroke-width="2"/>
+        <rect x="30" y="185" width="210" height="20" fill="#713f12"/>
+        <text x="135" y="80" text-anchor="middle" fill="#e4e4e7" font-size="12">KITCHEN</text>
+        <!-- chef (2) -->
+        <circle cx="135" cy="115" r="18" fill="#f7c59f"/>
+        <path d="M113 112 a22 18 0 0 1 44 0 l0 -10 a22 12 0 0 0 -44 0 Z" fill="#fff"/>
+        <rect x="117" y="96" width="36" height="12" rx="6" fill="#f8fafc"/>
+        <circle cx="128" cy="116" r="2.2" fill="#222"/><circle cx="142" cy="116" r="2.2" fill="#222"/>
+        <path d="M127 126 q8 5 16 0" stroke="#222" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <rect x="111" y="133" width="48" height="54" rx="12" fill="#f8fafc"/>
+        <rect x="111" y="133" width="48" height="10" rx="5" fill="#94a3b8" opacity=".5"/>
+        <!-- steam from pot -->
+        <path d="M185 178 q6 -10 0 -18 q-6 -8 0 -16" stroke="#e2e8f0" stroke-width="3" fill="none" opacity=".7" stroke-linecap="round"/>
+        <circle cx="190" cy="72" r="14" fill="#fbbf24" stroke="#fff" stroke-width="2"/>
+        <text x="190" y="77" text-anchor="middle" font-size="15" font-weight="800" fill="#1e1b4b">2</text>
+        <!-- waiter (1) carrying plates -->
+        <circle cx="110" cy="250" r="19" fill="#f7c59f"/>
+        <path d="M91 248 a19 19 0 0 1 38 0 l0 -7 a19 12 0 0 0 -38 0 Z" fill="#292524"/>
+        <circle cx="104" cy="251" r="2.3" fill="#222"/><circle cx="117" cy="251" r="2.3" fill="#222"/>
+        <path d="M103 261 q7 5 14 0" stroke="#222" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <rect x="88" y="269" width="44" height="62" rx="12" fill="#f8fafc"/>
+        <rect x="93" y="269" width="6" height="62" fill="#94a3b8"/>
+        <rect x="88" y="331" width="16" height="52" rx="7" fill="#1e293b"/><rect x="116" y="331" width="16" height="52" rx="7" fill="#1e293b"/>
+        <rect x="74" y="276" width="12" height="44" rx="6" fill="#f8fafc"/>
+        <rect x="70" y="244" width="80" height="7" rx="3.5" fill="#64748b"/>
+        <ellipse cx="86" cy="240" rx="10" ry="5" fill="#e2e8f0"/><ellipse cx="108" cy="238" rx="10" ry="5" fill="#e2e8f0"/><ellipse cx="130" cy="240" rx="10" ry="5" fill="#e2e8f0"/>
+        <rect x="134" y="276" width="12" height="40" rx="6" fill="#f8fafc"/>
+        <circle cx="110" cy="214" r="14" fill="#fbbf24" stroke="#fff" stroke-width="2"/>
+        <text x="110" y="219" text-anchor="middle" font-size="15" font-weight="800" fill="#1e1b4b">1</text>
+        <!-- table 1 -->
+        <rect x="290" y="330" width="240" height="16" rx="6" fill="#a16207"/>
+        <rect x="300" y="346" width="12" height="70" fill="#713f12"/><rect x="508" y="346" width="12" height="70" fill="#713f12"/>
+        <!-- woman (3) waving -->
+        <circle cx="355" cy="285" r="19" fill="#f7c59f"/>
+        <path d="M336 283 a19 19 0 0 1 38 0 l0 -7 a19 12 0 0 0 -38 0 Z" fill="#4a2c17"/>
+        <circle cx="349" cy="286" r="2.3" fill="#222"/><circle cx="362" cy="286" r="2.3" fill="#222"/>
+        <path d="M348 296 q7 5 14 0" stroke="#222" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <rect x="333" y="304" width="44" height="66" rx="13" fill="#e11d48"/>
+        <rect x="333" y="370" width="15" height="42" rx="7" fill="#334155"/><rect x="362" y="370" width="15" height="42" rx="7" fill="#334155"/>
+        <rect x="319" y="312" width="11" height="42" rx="5.5" fill="#e11d48"/>
+        <rect x="374" y="268" width="11" height="52" rx="5.5" fill="#e11d48" transform="rotate(28 380 294)"/>
+        <circle cx="392" cy="252" r="7" fill="#f7c59f"/>
+        <circle cx="355" cy="249" r="14" fill="#fbbf24" stroke="#fff" stroke-width="2"/>
+        <text x="355" y="254" text-anchor="middle" font-size="15" font-weight="800" fill="#1e1b4b">3</text>
+        <!-- man (4) reading menu -->
+        <circle cx="465" cy="285" r="19" fill="#8d5524"/>
+        <path d="M446 283 a19 19 0 0 1 38 0 l0 -7 a19 12 0 0 0 -38 0 Z" fill="#171210"/>
+        <circle cx="459" cy="286" r="2.3" fill="#111"/><circle cx="472" cy="286" r="2.3" fill="#111"/>
+        <path d="M458 296 q7 5 14 0" stroke="#111" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <rect x="443" y="304" width="44" height="66" rx="13" fill="#059669"/>
+        <rect x="443" y="370" width="15" height="42" rx="7" fill="#1e293b"/><rect x="472" y="370" width="15" height="42" rx="7" fill="#1e293b"/>
+        <rect x="429" y="312" width="11" height="42" rx="5.5" fill="#059669"/>
+        <rect x="455" y="300" width="26" height="34" rx="3" fill="#f8fafc" transform="rotate(-8 468 317)"/>
+        <line x1="468" y1="302" x2="468" y2="332" stroke="#94a3b8" stroke-width="2" transform="rotate(-8 468 317)"/>
+        <rect x="487" y="312" width="11" height="42" rx="5.5" fill="#059669"/>
+        <circle cx="465" cy="249" r="14" fill="#fbbf24" stroke="#fff" stroke-width="2"/>
+        <text x="465" y="254" text-anchor="middle" font-size="15" font-weight="800" fill="#1e1b4b">4</text>
+        <!-- table 2 -->
+        <rect x="600" y="330" width="220" height="16" rx="6" fill="#a16207"/>
+        <rect x="610" y="346" width="12" height="70" fill="#713f12"/><rect x="798" y="346" width="12" height="70" fill="#713f12"/>
+        <!-- woman (5) on phone -->
+        <circle cx="660" cy="285" r="19" fill="#8d5524"/>
+        <path d="M641 283 a19 19 0 0 1 38 0 l0 -7 a19 12 0 0 0 -38 0 Z" fill="#171210"/>
+        <circle cx="654" cy="286" r="2.3" fill="#111"/><circle cx="667" cy="286" r="2.3" fill="#111"/>
+        <path d="M653 296 q7 5 14 0" stroke="#111" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <rect x="638" y="304" width="44" height="66" rx="13" fill="#7c3aed"/>
+        <rect x="638" y="370" width="15" height="42" rx="7" fill="#1e293b"/><rect x="667" y="370" width="15" height="42" rx="7" fill="#1e293b"/>
+        <rect x="624" y="312" width="11" height="42" rx="5.5" fill="#7c3aed"/>
+        <rect x="682" y="272" width="11" height="46" rx="5.5" fill="#7c3aed" transform="rotate(-35 688 295)"/>
+        <rect x="676" y="260" width="9" height="18" rx="3" fill="#f8fafc" transform="rotate(-35 681 269)"/>
+        <circle cx="660" cy="249" r="14" fill="#fbbf24" stroke="#fff" stroke-width="2"/>
+        <text x="660" y="254" text-anchor="middle" font-size="15" font-weight="800" fill="#1e1b4b">5</text>
+        <!-- man (6) eating -->
+        <circle cx="765" cy="285" r="19" fill="#f7c59f"/>
+        <path d="M746 283 a19 19 0 0 1 38 0 l0 -7 a19 12 0 0 0 -38 0 Z" fill="#5b3a1e"/>
+        <circle cx="758" cy="286" r="2.3" fill="#222"/><circle cx="771" cy="286" r="2.3" fill="#222"/>
+        <ellipse cx="764" cy="298" rx="6" ry="4" fill="#7f1d1d"/>
+        <rect x="743" y="304" width="44" height="66" rx="13" fill="#f59e0b"/>
+        <rect x="743" y="370" width="15" height="42" rx="7" fill="#334155"/><rect x="772" y="370" width="15" height="42" rx="7" fill="#334155"/>
+        <ellipse cx="720" cy="328" rx="20" ry="7" fill="#f8fafc"/>
+        <circle cx="716" cy="325" r="5" fill="#fb923c"/><circle cx="725" cy="326" r="4" fill="#84cc16"/>
+        <rect x="729" y="312" width="11" height="40" rx="5.5" fill="#f59e0b" transform="rotate(30 734 332)"/>
+        <rect x="700" y="312" width="11" height="40" rx="5.5" fill="#f59e0b" transform="rotate(-25 706 332)"/>
+        <circle cx="765" cy="249" r="14" fill="#fbbf24" stroke="#fff" stroke-width="2"/>
+        <text x="765" y="254" text-anchor="middle" font-size="15" font-weight="800" fill="#1e1b4b">6</text>
+        <text x="450" y="425" text-anchor="middle" fill="#c4b5fd" font-size="15">What is happening in the restaurant? What is each person doing <tspan fill="#fbbf24" font-weight="700">right now</tspan>?</text>
+      </svg>
+      <div class="reveal-answer">
+        <div class="card" style="border-color:rgba(52,211,153,.5)">
+          <div class="ans-title">✅ What is each person doing right now?</div>
+          <div class="ans-item"><span class="num">1</span><div class="qbox" style="flex:1">The waiter <b>is carrying</b> four plates to a table.</div></div>
+          <div class="ans-item"><span class="num">2</span><div class="qbox" style="flex:1">The chef <b>is cooking</b> pasta in the kitchen.</div></div>
+          <div class="ans-item"><span class="num">3</span><div class="qbox" style="flex:1">The woman <b>is calling</b> the waiter. (She's waving her hand.)</div></div>
+          <div class="ans-item"><span class="num">4</span><div class="qbox" style="flex:1">The man <b>is reading</b> the menu.</div></div>
+          <div class="ans-item"><span class="num">5</span><div class="qbox" style="flex:1">The woman <b>is talking</b> on the phone.</div></div>
+          <div class="ans-item"><span class="num">6</span><div class="qbox" style="flex:1">The man <b>is eating</b> his dinner.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 4 : READING ============ -->
+<section class="slide">
+  <h2>📖 Reading: Saturday Night at Mario's</h2>
+  <div class="card">
+    <span class="tag">Read the text — questions are on the next slide.</span>
+    <p class="qbox" style="font-size:clamp(15px,2vw,19px)">
+    It is Saturday evening at Mario's Restaurant, and it is very busy. Every Saturday the restaurant gets full of people. The waiter, Tom, <b style="color:#f0abfc">is carrying</b> four plates to a table. He always <b style="color:#7dd3fc">smiles</b> at the customers. In the kitchen, the chef <b style="color:#f0abfc">is cooking</b> pasta. She <b style="color:#7dd3fc">cooks</b> for about 100 people every night. A family <b style="color:#f0abfc">is sitting</b> at the big table. The children <b style="color:#f0abfc">are drawing</b>, and their mother <b style="color:#f0abfc">is talking</b> on the phone. A man <b style="color:#f0abfc">is reading</b> the menu. He <b style="color:#7dd3fc">loves</b> spicy food, so he usually <b style="color:#7dd3fc">orders</b> chicken curry.</p>
+    <div style="text-align:center;margin-top:14px">
+      <span class="pill" style="background:rgba(240,171,252,.2);color:#f5d0fe">🟣 = happening NOW (present continuous)</span>&nbsp;
+      <span class="pill" style="background:rgba(125,211,252,.18);color:#bae6fd">🔵 = habit / fact (simple present)</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 5 : COMPREHENSION QUESTIONS ============ -->
+<section class="slide">
+  <h2>❓ Comprehension Questions</h2>
+  <div class="card" style="max-width:780px">
+    <div class="qbox" style="margin-bottom:10px"><span class="num">1</span>What day is it, and where are the people?</div>
+    <div class="qbox" style="margin-bottom:10px"><span class="num">2</span>What is Tom carrying?</div>
+    <div class="qbox" style="margin-bottom:10px"><span class="num">3</span>What is the chef cooking, and for how many people?</div>
+    <div class="qbox" style="margin-bottom:10px"><span class="num">4</span>Who is sitting at the big table?</div>
+    <div class="qbox"><span class="num">5</span>What does the man like, and what does he usually order?</div>
+    <div style="text-align:center;margin-top:14px;color:var(--muted);font-size:14px">💡 Answers are on the next slide →</div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 6 : ANSWERS ============ -->
+<section class="slide">
+  <h2>✅ Comprehension: Answers</h2>
+  <div class="card" style="max-width:780px">
+    <div class="ans-item"><span class="num">1</span><div class="qbox" style="flex:1">It is <b>Saturday evening</b>, and the people are <b>at Mario's Restaurant</b>.</div></div>
+    <div class="ans-item"><span class="num">2</span><div class="qbox" style="flex:1">He is carrying <b>four plates</b> to a table.</div></div>
+    <div class="ans-item"><span class="num">3</span><div class="qbox" style="flex:1">She is cooking <b>pasta</b>, for about <b>100 people</b> every night.</div></div>
+    <div class="ans-item"><span class="num">4</span><div class="qbox" style="flex:1"><b>A family</b> — the children are drawing and their mother is talking on the phone.</div></div>
+    <div class="ans-item"><span class="num">5</span><div class="qbox" style="flex:1">He <b>loves spicy food</b>, so he usually orders <b>chicken curry</b>.</div></div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 7 : WHAT DO YOU NOTICE (click to reveal) ============ -->
+<section class="slide">
+  <h2>🔍 What Do You Notice?</h2>
+  <div class="reveal-wrap" onclick="this.classList.toggle('revealed')" style="max-width:820px">
+    <div class="hint">👆 Click to reveal</div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:clamp(18px,2.6vw,24px);font-weight:800">Look back at the text 🔙</div>
+      <p class="sub" style="margin-top:8px">Find sentences where someone is doing something <b style="color:var(--gold)">RIGHT NOW</b>.<br>Write the sentences in the chat box.</p>
+      <div class="reveal-answer" style="text-align:left">
+        <div class="ans-title">✅ Sentences happening RIGHT NOW (present continuous):</div>
+        <div class="qbox">
+        • Tom <b>is carrying</b> four plates to a table.<br>
+        • The chef <b>is cooking</b> pasta.<br>
+        • A family <b>is sitting</b> at the big table.<br>
+        • The children <b>are drawing</b>.<br>
+        • Their mother <b>is talking</b> on the phone.<br>
+        • A man <b>is reading</b> the menu.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 8 : CCQs (click to reveal) ============ -->
+<section class="slide">
+  <h2>🧠 Concept Check Questions</h2>
+  <div class="reveal-wrap" onclick="this.classList.toggle('revealed')">
+    <div class="hint">👆 Click to check your answers</div>
+    <div class="grid2">
+      <div class="card">
+        <span class="pill" style="background:rgba(240,171,252,.2);color:#f5d0fe">«The chef is cooking pasta.»</span>
+        <div class="qbox" style="margin-top:10px">Is it happening now?<br>Is it finished?<br>Does she do it every night?</div>
+      </div>
+      <div class="card">
+        <span class="pill" style="background:rgba(52,211,153,.2);color:#a7f3d0">«The chef cooks for 100 people every night.»</span>
+        <div class="qbox" style="margin-top:10px">Is it a habit?<br>Does she cook every night?<br>Is she cooking at this moment?</div>
+      </div>
+    </div>
+    <div class="reveal-answer">
+      <div class="card" style="border-color:rgba(52,211,153,.5)">
+        <div class="ans-title">✅ Answers:</div>
+        <div class="grid2">
+          <div class="qbox"><b style="color:var(--gold)">"is cooking" (NOW):</b><br>✔️ Yes, it's happening now<br>❌ No, it isn't finished<br>✔️ Yes, she does it every night too</div>
+          <div class="qbox"><b style="color:var(--green)">"cooks" (HABIT):</b><br>✔️ Yes, it's a habit<br>✔️ Yes, every night<br>❌ Not necessarily at this moment</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 9 : FORM ============ -->
+<section class="slide">
+  <h2>📐 Form</h2>
+  <div class="card" style="max-width:880px">
+    <table class="form">
+      <tr><th>🔄 Habits &amp; facts — Simple Present</th><th>⏳ Happening now — Present Continuous</th></tr>
+      <tr><td><b>Subject + verb (+ s / es)</b></td><td><b>Subject + am / is / are + verb-ing</b></td></tr>
+      <tr><td>She <b>cooks</b> pasta.<br>She <b>doesn't cook</b> meat.<br><b>Does</b> she <b>cook</b> pasta?</td>
+          <td>She <b>is cooking</b> pasta.<br>She <b>isn't cooking</b> meat.<br><b>Is</b> she <b>cooking</b> pasta?</td></tr>
+      <tr><td>⏰ <i>always, usually, every day</i></td><td>⏰ <i>now, right now, at the moment</i></td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ SLIDE 10 : CONTROLLED PRACTICE ============ -->
+<section class="slide">
+  <h2>✏️ Controlled Practice</h2>
+  <div class="card">
+    <div class="grid2">
+      <div>
+        <div class="qbox" style="margin-bottom:8px"><b>1</b>&nbsp; Tom usually ____ (work) on Saturdays.</div>
+        <div class="qbox" style="margin-bottom:8px"><b>2</b>&nbsp; Look! The waiter ____ (carry) a big cake.</div>
+        <div class="qbox" style="margin-bottom:8px"><b>3</b>&nbsp; We ____ (not eat) out very often.</div>
+        <div class="qbox" style="margin-bottom:8px"><b>4</b>&nbsp; What ____ the chef ____ (cook) right now?</div>
+        <div class="qbox"><b>5</b>&nbsp; She ____ (go) to the market every morning.</div>
+      </div>
+      <div>
+        <div class="qbox" style="margin-bottom:8px"><b>6</b>&nbsp; The children ____ (draw) at the table now.</div>
+        <div class="qbox" style="margin-bottom:8px"><b>7</b>&nbsp; ____ you ____ (like) spicy food?</div>
+        <div class="qbox" style="margin-bottom:8px"><b>8</b>&nbsp; He ____ (not wait). He is sitting down.</div>
+        <div class="qbox" style="margin-bottom:8px"><b>9</b>&nbsp; How often ____ your family ____ (visit) restaurants?</div>
+        <div class="qbox"><b>10</b>&nbsp; Listen! Someone ____ (sing) in the kitchen.</div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:14px;color:var(--muted);font-size:14px">💡 Answers are on the next slide →</div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 11 : PRACTICE ANSWERS ============ -->
+<section class="slide">
+  <h2>✅ Controlled Practice: Answers</h2>
+  <div class="card" style="max-width:860px">
+    <div class="grid2">
+      <div>
+        <div class="ans-item"><span class="num">1</span><div class="qbox" style="flex:1">Tom usually <b>works</b> on Saturdays.</div></div>
+        <div class="ans-item"><span class="num">2</span><div class="qbox" style="flex:1">Look! The waiter <b>is carrying</b> a big cake.</div></div>
+        <div class="ans-item"><span class="num">3</span><div class="qbox" style="flex:1">We <b>don't eat</b> out very often.</div></div>
+        <div class="ans-item"><span class="num">4</span><div class="qbox" style="flex:1">What <b>is</b> the chef <b>cooking</b> right now?</div></div>
+        <div class="ans-item"><span class="num">5</span><div class="qbox" style="flex:1">She <b>goes</b> to the market every morning.</div></div>
+      </div>
+      <div>
+        <div class="ans-item"><span class="num">6</span><div class="qbox" style="flex:1">The children <b>are drawing</b> at the table now.</div></div>
+        <div class="ans-item"><span class="num">7</span><div class="qbox" style="flex:1"><b>Do</b> you <b>like</b> spicy food?</div></div>
+        <div class="ans-item"><span class="num">8</span><div class="qbox" style="flex:1">He <b>isn't waiting</b>. He is sitting down.</div></div>
+        <div class="ans-item"><span class="num">9</span><div class="qbox" style="flex:1">How often <b>does</b> your family <b>visit</b> restaurants?</div></div>
+        <div class="ans-item"><span class="num">10</span><div class="qbox" style="flex:1">Listen! Someone <b>is singing</b> in the kitchen.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 12 : MATCHING GAME ============ -->
+<section class="slide">
+  <h2>🎯 Matching Game: Action or Nonaction?</h2>
+  <div class="card" style="max-width:840px">
+    <div class="grid2" style="margin-bottom:16px">
+      <div class="mini" style="text-align:center;border:2px solid rgba(52,211,153,.5)"><b style="color:var(--green);font-size:17px">ACTION verbs</b><br><span style="color:var(--muted);font-size:13px">can be used with -ing ✅</span></div>
+      <div class="mini" style="text-align:center;border:2px solid rgba(251,113,133,.5)"><b style="color:var(--rose);font-size:17px">NONACTION verbs</b><br><span style="color:var(--muted);font-size:13px">not usually used with -ing 🚫</span></div>
+    </div>
+    <div class="grid3">
+      <span class="mini" style="text-align:center;font-weight:700">🍳 cook</span><span class="mini" style="text-align:center;font-weight:700">❤️ love</span><span class="mini" style="text-align:center;font-weight:700">🙏 need</span>
+      <span class="mini" style="text-align:center;font-weight:700">🛠 make</span><span class="mini" style="text-align:center;font-weight:700">🧠 know</span><span class="mini" style="text-align:center;font-weight:700">🍽 eat</span>
+      <span class="mini" style="text-align:center;font-weight:700">🌟 want</span><span class="mini" style="text-align:center;font-weight:700">🥤 drink</span><span class="mini" style="text-align:center;font-weight:700">💭 believe</span>
+      <span class="mini" style="text-align:center;font-weight:700">⏳ wait</span><span></span><span></span>
+    </div>
+    <div style="text-align:center;color:var(--muted);font-size:14px;margin-top:16px">Put each verb in the correct column! 💡 Answers are on the next slide →</div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 13 : MATCHING ANSWERS ============ -->
+<section class="slide">
+  <h2>✅ Matching Game: Answers</h2>
+  <div class="card" style="max-width:840px">
+    <div class="grid2">
+      <div class="mini" style="border:2px solid rgba(52,211,153,.6)">
+        <div class="ans-title" style="justify-content:center">ACTION ✅</div>
+        <div style="text-align:center;line-height:2.4;font-weight:700;font-size:17px">cook<br>make<br>eat<br>drink<br>wait</div>
+      </div>
+      <div class="mini" style="border:2px solid rgba(251,113,133,.6)">
+        <div class="ans-title" style="justify-content:center;color:var(--rose)">NONACTION 🚫</div>
+        <div style="text-align:center;line-height:2.4;font-weight:700;font-size:17px">love<br>need<br>know<br>want<br>believe</div>
+      </div>
+    </div>
+    <div class="mini" style="margin-top:14px;border:2px solid rgba(251,191,36,.5)">
+      <b style="color:var(--gold);font-size:16px">⚠️ Tricky: have and think can be BOTH</b>
+      <div style="margin-top:8px;line-height:2">I'm <b>having</b> lunch. (action) &nbsp;/&nbsp; I <b>have</b> a cat. (nonaction)<br>
+      What are you <b>thinking</b> about? (action) &nbsp;/&nbsp; I <b>think</b> this music is great. (nonaction)</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 14 : BOOK EXERCISE 6a ============ -->
+<section class="slide">
+  <h2>📘 Book Exercise 6a</h2>
+  <div class="card" style="max-width:840px">
+    <div class="qbox" style="margin-bottom:10px"><span class="num">1</span>You <b>don't need / aren't needing</b> anything except lemon and olive oil when fish and seafood is really fresh.</div>
+    <div class="qbox" style="margin-bottom:10px"><span class="num">2</span>This week, for example, I <b>make / I'm making</b> "ntakos," a Cretan salad…</div>
+    <div class="qbox"><span class="num">3</span>I <b>go / I'm going</b> to Crete maybe four or five times a year.</div>
+    <div style="margin-top:14px;color:var(--muted);font-size:14px;font-style:italic">💬 Then, with a partner, say why you think each form is used. Answers on the next slide →</div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 15 : BOOK ANSWERS ============ -->
+<section class="slide">
+  <h2>✅ Book Exercise 6a: Answers</h2>
+  <div class="card" style="max-width:840px">
+    <div class="ans-item"><span class="num">1</span><div style="flex:1"><b style="color:var(--gold);font-size:18px">don't need</b><div class="qbox" style="margin-top:4px"><b>nonaction verb</b> — not used with -ing.</div></div></div>
+    <div class="ans-item"><span class="num">2</span><div style="flex:1"><b style="color:var(--gold);font-size:18px">I'm making</b><div class="qbox" style="margin-top:4px"><b>a temporary action</b> — happening only this week.</div></div></div>
+    <div class="ans-item"><span class="num">3</span><div style="flex:1"><b style="color:var(--gold);font-size:18px">I go</b><div class="qbox" style="margin-top:4px"><b>a habit</b> — four or five times a year.</div></div></div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 16 : PRONUNCIATION ============ -->
+<section class="slide">
+  <h2>🎧 Pronunciation</h2>
+  <div class="card" style="max-width:900px">
+    <div class="grid2">
+      <div class="mini">
+        <b style="color:var(--gold);font-size:17px">🔤 -s / -es endings</b>
+        <div style="line-height:2.6;margin-top:10px">
+          <span class="pill" style="background:rgba(167,139,250,.28);color:#e9d5ff">/s/</span>&nbsp; after p, t, k, f → <b>cooks, eats</b><br>
+          <span class="pill" style="background:rgba(167,139,250,.28);color:#e9d5ff">/z/</span>&nbsp; after vowels, voiced sounds → <b>plays, loves</b><br>
+          <span class="pill" style="background:rgba(167,139,250,.28);color:#e9d5ff">/ɪz/</span>&nbsp; after s, sh, ch, x, z → <b>watches, finishes</b><br>
+          <span style="color:var(--muted)">Irregular: <b>says</b> (sez), <b>does</b> (duz)</span></div>
+      </div>
+      <div class="mini">
+        <b style="color:var(--gold);font-size:17px">🔤 -ing ending</b>
+        <div style="line-height:2.3;margin-top:10px"><b>cooking, drawing, sitting</b><br>👄 Say "ing" — short and weak.<br>💪 Stress the verb: <b>COOK</b>ing<br><br>
+        <b>Short forms:</b><br>She's cooking. / They're drawing. / I'm reading.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 17 : GROUP TALK + FEEDBACK ============ -->
+<section class="slide">
+  <div style="width:100%;max-width:940px">
+    <h2>💬 Group Talk &amp; Feedback</h2>
+    <div class="grid2">
+      <div class="card">
+        <b style="color:var(--accent2);font-size:17px">Choose a topic and talk 🗣</b>
+        <div style="margin-top:10px;line-height:2.15">
+        • A typical day in your life — and what you are doing <b style="color:var(--gold)">right now</b>.<br>
+        • A restaurant or cafe you know — what you usually do there and what people are doing there.<br>
+        • Your family — their habits and what each person is doing at this moment.</div>
+      </div>
+      <div class="card">
+        <b style="color:var(--green);font-size:17px">📝 Feedback &amp; Reflection</b>
+        <div style="margin-top:10px;line-height:2.15">
+        ✍️ Write <b>THREE</b> things you learned today.<br>
+        🙋 Share your notes with the class.<br>
+        👀 Look at the board: language we used well and language to improve.</div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:16px;color:var(--muted)">⏰ Useful words: <b>always / usually / never</b> • <b>every day / once a week</b> • <b>now / right now</b> • <b>at the moment</b></div>
+  </div>
+</section>
+
+</div>
+
+<div id="nav">
+  <button class="nbtn" id="prev">‹ Prev</button>
+  <div id="dots"></div>
+  <div style="display:flex;align-items:center;gap:14px">
+    <span id="counter">1 / 17</span>
+    <button class="nbtn" id="next">Next ›</button>
+  </div>
+</div>
+
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+const dotsBox=document.getElementById('dots');
+let cur=0;
+slides.forEach((s,i)=>{const d=document.createElement('span');d.className='dot'+(i?'':' on');d.onclick=()=>go(i);dotsBox.appendChild(d);});
+function go(i){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+  [...dotsBox.children].forEach((d,k)=>d.classList.toggle('on',k===cur));
+  document.getElementById('counter').textContent=(cur+1)+' / '+slides.length;
+  document.getElementById('prev').disabled=cur===0;
+  document.getElementById('next').disabled=cur===slides.length-1;
+  document.getElementById('bar').style.width=((cur+1)/slides.length*100)+'%';
+}
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowDown')go(cur+1);
+  if(e.key==='ArrowRight'||e.key==='ArrowUp')go(cur-1);
+});
+let tx=null;
+document.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+document.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;
+  if(Math.abs(dx)>60)go(cur+(dx>0?1:-1));tx=null;},{passive:true});
+go(0);
+</script>
+</body>
+</html>
